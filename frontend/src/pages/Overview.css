@@ -1,0 +1,18 @@
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 16px; }
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 22px; display: flex; align-items: center; gap: 16px;
+  border-left: 3px solid var(--c); transition: transform .2s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-icon { font-size: 1.6rem; }
+.stat-val  { font-family:'Syne',sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--c); }
+.stat-lbl  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.refresh-time { color: var(--accent); font-size: 13px; }
+
+.act-row { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.act-row:last-child { border-bottom: none; }
+.act-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
+.act-action { display: block; font-size: 14px; }
+.act-meta   { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }

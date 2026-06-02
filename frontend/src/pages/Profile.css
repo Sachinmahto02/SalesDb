@@ -1,0 +1,24 @@
+.prof-grid { display: grid; grid-template-columns: 220px 1fr; gap: 20px; }
+
+.avatar-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.avatar-card h3 { align-self: flex-start; margin-bottom: 16px; font-size: 1rem; }
+
+.av-circle {
+  width: 90px; height: 90px; border-radius: 50%; background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem; font-weight: 700; color: #fff; overflow: hidden; position: relative; margin-bottom: 10px;
+}
+.av-circle img { width:100%; height:100%; object-fit:cover; }
+.av-overlay { position:absolute; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; }
+
+.av-name   { font-weight: 600; font-size: 15px; }
+.av-role   { font-size: 12px; color: var(--muted); text-transform: capitalize; }
+.av-since  { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+.av-upload-btn { width: 100%; justify-content: center; cursor: pointer; }
+
+.prof-form { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.prof-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.prof-form input { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); outline: none; font-size: 14px; }
+.prof-form input:focus { border-color: var(--accent); }
+
+@media(max-width:860px) { .prof-grid { grid-template-columns: 1fr; } }
