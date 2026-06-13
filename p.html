@@ -1,0 +1,330 @@
+import os
+from weasyprint import HTML
+
+# Create the HTML structure with absolute accuracy to a professional certificate layout based on the image
+html_content = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    @page {
+        size: A4 landscape;
+        margin: 10mm 12mm;
+        background-color: #ffffff;
+    }
+    
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+    
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Helvetica Neue', Helvetica, Arial, 'Noto Sans Devanagari', sans-serif;
+        color: #111111;
+        line-height: 1.5;
+        background-color: #ffffff;
+    }
+    
+    /* Outer border matching the formal document boundary */
+    .certificate-border {
+        border: 2px solid #222222;
+        padding: 4px;
+        height: 190mm;
+        width: 273mm;
+        position: relative;
+    }
+    
+    .certificate-inner {
+        border: 1px solid #666666;
+        height: 100%;
+        width: 100%;
+        padding: 12mm 15mm;
+        position: relative;
+    }
+    
+    /* Top Header Section with Logo Area and Corporate Title */
+    .header-table {
+        display: table;
+        width: 100%;
+        margin-bottom: 5px;
+    }
+    
+    .logo-cell {
+        display: table-cell;
+        vertical-align: top;
+        width: 75px;
+    }
+    
+    /* Stylized CSS Logo mimicking the CCL emblem from the image */
+    .ccl-logo {
+        width: 65px;
+        height: 65px;
+        position: relative;
+    }
+    .logo-shape-1 {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: 4px solid #005a36;
+        border-radius: 50% 0 50% 50%;
+        transform: rotate(-45deg);
+    }
+    .logo-shape-2 {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        width: 35px;
+        height: 35px;
+        background-color: #008b47;
+        border-radius: 50%;
+    }
+    
+    .title-cell {
+        display: table-cell;
+        vertical-align: top;
+        padding-left: 15px;
+    }
+    
+    .company-title-en {
+        font-size: 26pt;
+        font-weight: 900;
+        letter-spacing: 1px;
+        color: #0d2c16;
+        margin: 0;
+        font-family: 'Arial Black', Gadget, sans-serif;
+    }
+    
+    .tagline-en {
+        font-size: 11pt;
+        font-weight: bold;
+        letter-spacing: 3.5px;
+        color: #e67e22;
+        margin: -2px 0 4px 0;
+        text-transform: uppercase;
+        border-bottom: 2px solid #0d2c16;
+        padding-bottom: 2px;
+        display: inline-block;
+        width: 100%;
+    }
+    
+    .company-title-hi {
+        font-size: 18pt;
+        font-weight: bold;
+        color: #111111;
+        margin: 2px 0 0 0;
+    }
+    
+    .company-sub-hi {
+        font-size: 9.5pt;
+        color: #444444;
+        margin: 0;
+    }
+    
+    .company-details-hi {
+        font-size: 9pt;
+        color: #444444;
+        margin: 0;
+    }
+    
+    /* Metadata Row (Ref No & Date) */
+    .meta-table {
+        display: table;
+        width: 100%;
+        margin-top: 12px;
+        margin-bottom: 12px;
+        font-size: 10.5pt;
+    }
+    
+    .meta-left {
+        display: table-cell;
+        text-align: left;
+        font-weight: bold;
+    }
+    
+    .meta-right {
+        display: table-cell;
+        text-align: right;
+        font-weight: bold;
+    }
+    
+    /* Subject / Heading Section */
+    .subject-section {
+        text-align: center;
+        margin-top: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .subject-hi {
+        font-size: 13pt;
+        font-weight: bold;
+        margin: 0;
+        letter-spacing: 0.5px;
+    }
+    
+    .subject-en {
+        font-size: 15pt;
+        font-weight: bold;
+        margin: 2px 0 0 0;
+        letter-spacing: 1px;
+        text-decoration: underline;
+    }
+    
+    /* Certificate Body Texts */
+    .content-hi {
+        font-size: 10pt;
+        text-align: justify;
+        margin-bottom: 15px;
+        color: #222222;
+        line-height: 1.6;
+    }
+    
+    .content-en {
+        font-size: 10.5pt;
+        text-align: justify;
+        margin-bottom: 12px;
+        color: #111111;
+        line-height: 1.6;
+    }
+    
+    /* Emphasized terms inside content */
+    .highlight-text {
+        font-weight: bold;
+        color: #000000;
+    }
+    
+    .topic-title {
+        font-weight: bold;
+        font-style: italic;
+        color: #004488;
+    }
+    
+    /* Footer & Signatures Block */
+    .footer-table {
+        display: table;
+        width: 100%;
+        position: absolute;
+        bottom: 12mm;
+        left: 15mm;
+        right: 15mm;
+    }
+    
+    .footer-left {
+        display: table-cell;
+        vertical-align: bottom;
+        width: 50%;
+        font-size: 9pt;
+        color: #555555;
+        line-height: 1.3;
+    }
+    
+    .footer-right {
+        display: table-cell;
+        vertical-align: bottom;
+        text-align: right;
+        width: 50%;
+        font-size: 11pt;
+    }
+    
+    .signature-space {
+        height: 45px;
+    }
+    
+    .signatory-name {
+        font-weight: bold;
+        color: #000000;
+        margin: 0;
+    }
+    
+    .signatory-title {
+        margin: 0;
+        font-size: 10.5pt;
+        font-weight: bold;
+        color: #333333;
+    }
+    
+    .signatory-dept {
+        margin: 0;
+        font-size: 10pt;
+        color: #444444;
+    }
+</style>
+</head>
+<body>
+
+<div class="certificate-border">
+    <div class="certificate-inner">
+        
+        <div class="header-table">
+            <div class="logo-cell">
+                <div class="ccl-logo">
+                    <div class="logo-shape-1"></div>
+                    <div class="logo-shape-2"></div>
+                </div>
+            </div>
+            <div class="title-cell">
+                <h1 class="company-title-en">CENTRAL COALFIELDS LTD.</h1>
+                <div class="tagline-en">Fuelling Sustainable Growth</div>
+                
+                <h2 class="company-title-hi">सेन्ट्रल कोलफील्ड्स लिमिटेड</h2>
+                <p class="company-sub-hi">(भारत सरकार का एक उपक्रम / कोल इंडिया लि. की एक अनुषंगी कंपनी)</p>
+                <p class="company-details-hi">पंजीकृत कार्यालय : दरभंगा हाउस, रांची 834 001 (झारखण्ड) | CIN : U10200JH1956GOI000581</p>
+            </div>
+        </div>
+        
+        <div class="meta-table">
+            <div class="meta-left">Ref No: CCL/HRD/VT/2026-27/4102</div>
+            <div class="meta-right">Date: 04/06/2026</div>
+        </div>
+        
+        <div class="subject-section">
+            <div class="subject-hi">संबंधित व्यक्ति के लिए</div>
+            <div class="subject-en">TO WHOM IT MAY CONCERN</div>
+        </div>
+        
+        <div class="content-hi">
+            यह प्रमाणित करने के लिए है कि <span class="highlight-text">मिस्टर सचिन कुमार महतो</span>, <span class="highlight-text">सी वी रमन ग्लोबल यूनिवर्सिटी, भुवनेश्वर, ओडिशा</span> के छात्र जो <span class="highlight-text">कंप्यूटर साइंस एंड इंजीनियरिंग</span> की पढ़ाई कर रहे हैं, ने दिनांक <span class="highlight-text">4 मई 2026 से 4 जून 2026</span> तक सेन्ट्रल कोलफील्ड्स लिमिटेड, रांची के <span class="highlight-text">सिस्टम विभाग</span> से <span class="topic-title">"SalesDB Dashboard — Full-Stack Web Application using MySQL as Database and React, Node.js, Express.js"</span> विषय पर अपनी इंटर्नशिप सफलतापूर्वक पूरी कर ली है। उन्होंने विभागीय अधिकारियों के मार्गदर्शन में सिस्टम विभाग, सीसीएल, रांची में अपनी इंटर्नशिप संतोषजनक ढंग से पूरी की है एवं उनके भविष्य के शैक्षणिक और व्यावसायिक कार्यों के लिए, शुभकामनाएं देते हैं।
+        </div>
+        
+        <div class="content-en">
+            This is to certify that <span class="highlight-text">Mr. Sachin Kumar Mahto</span>, a Student of <span class="highlight-text">C V Raman Global University, Bhubaneswar, Odisha</span> pursuing <span class="highlight-text">Computer Science & Engineering</span>, has successfully completed his internship in <span class="highlight-text">System Department</span> of Central Coalfields Limited, Ranchi from <span class="highlight-text">4th May 2026 to 4th June 2026</span> on the topic <span class="topic-title">"SalesDB Dashboard — Full-Stack Web Application using MySQL as Database and React, Node.js, Express.js"</span> under the guidance of the Department.
+        </div>
+        
+        <div class="content-en">
+            During the internship period, he has worked sincerely and diligently under the supervision of the concerned officers of Central Coalfields Limited, Ranchi and has shown keen interest in learning. His conduct and performance during the training period have been found satisfactory.
+        </div>
+        
+        <div class="content-en" style="font-style: italic; margin-top: 15px;">
+            We wish him all the best for his future academic and professional pursuits.
+        </div>
+        
+        <div class="footer-table">
+            <div class="footer-left">
+                E-mail ID: gsd.hrd.ccl@coalindia.in<br>
+                Website: www.centralcoalfields.in
+            </div>
+            <div class="footer-right">
+                <div class="signature-space"></div>
+                <p class="signatory-name">(Vikas Kumar Singh)</p>
+                <p class="signatory-title">Ch. Manager (P / HRD)</p>
+                <p class="signatory-dept">CCL, Ranchi</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
+"""
+
+# Save the HTML template code
+input_html_path = 'certificate_template.html'
+output_pdf_path = 'internship_certificate.pdf'
+
+with open(input_html_path, 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+# Render to PDF using WeasyPrint
+HTML(filename=input_html_path).write_pdf(output_pdf_path)
+print("PDF Generated successfully.")
